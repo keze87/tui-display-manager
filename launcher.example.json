@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "wallpaper_script": "~/Scripts/wallhaven.py",
+    "static_wallpaper": "~/Imágenes/wallhaven/wallhaven-135xq3.png"
+  },
+  "sessions": [
+    {
+      "name": "Plasma Wayland",
+      "type": "wayland",
+      "command": "/usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland"
+    },
+    {
+      "name": "LXQt",
+      "type": "x11",
+      "wm_command": "startlxqt",
+      "extra_cmds": [
+        "bash -c 'sleep 4 && clipster -d' &",
+        "playerctld &"
+      ]
+    },
+    {
+      "name": "i3",
+      "type": "x11",
+      "wm_command": "i3",
+      "extra_cmds": [
+        "export XDG_CURRENT_DESKTOP=KDE",
+        "export QT_STYLE_OVERRIDE=kvantum",
+        "bash -c 'sleep 2 || setxkbmap es' &",
+        "xinput set-prop 'ASUF1416:00 2808:0108 Touchpad' 'libinput Tapping Enabled' 1"
+      ]
+    }
+  ]
+}
