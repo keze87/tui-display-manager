@@ -942,22 +942,32 @@ def launch_background_process(cmd: str):
 	)
 
 
+def _resolve_existing_file(raw_path: str) -> Path | None:
+	"""Resuelve una ruta de configuración y devuelve el Path solo si es un archivo existente."""
+	cleaned = raw_path.strip()
+	if not cleaned:
+		return None
+	candidate = Path(cleaned).expanduser()
+	return candidate if candidate.is_file() else None
+
+
 def handle_wallpaper(wallpaper_type: str, settings: dict):
 	"""Dispara la tarea de fondo de pantalla correspondiente."""
-	wall_script = Path(settings.get("wallpaper_script", "")).expanduser()
-	static_img = Path(settings.get("static_wallpaper", "")).expanduser()
+	wall_script = _resolve_existing_file(settings.get("wallpaper_script", ""))
+	static_img = _resolve_existing_file(settings.get("static_wallpaper", ""))
 
-	if wallpaper_type == "script" and wall_script.exists():
+	if wallpaper_type == "script" and wall_script is not None:
 		launch_background_process(f"sleep 4 && {wall_script}")
-	elif wallpaper_type == "script_safe" and wall_script.exists():
+	elif wallpaper_type == "script_safe" and wall_script is not None:
 		launch_background_process(f"sleep 4 && {wall_script} --safe")
-	elif wallpaper_type == "image" and static_img.exists():
+	elif wallpaper_type == "image" and static_img is not None:
 		launch_background_process(f"sleep 4 && plasma-apply-wallpaperimage '{static_img}'")
 
 
 def launch_x11(session: dict, settings: dict):
 	"""Arma el script de X11 y ejecuta startx."""
-	fd, temp_path = tempfile.mkstemp(prefix=".xinitrc-session.", dir="/tmp", text=True)
+	# Usamos el directorio temporal del sistema en vez de hardcodear /tmp
+	fd, temp_path = tempfile.mkstemp(prefix=".xinitrc-session.", dir=tempfile.gettempdir(), text=True)
 
 	with os.fdopen(fd, "w") as f:
 		f.write("#!/bin/sh\n\n")
@@ -968,14 +978,13 @@ def launch_x11(session: dict, settings: dict):
 
 		# 2. Lógica del fondo de pantalla
 		wall_type = session.get("wallpaper")
-		if wall_type == "script":
-			wall_script = Path(settings.get("wallpaper_script", "")).expanduser()
+		wall_script = _resolve_existing_file(settings.get("wallpaper_script", ""))
+		static_img = _resolve_existing_file(settings.get("static_wallpaper", ""))
+		if wall_type == "script" and wall_script is not None:
 			f.write(f"bash -c 'sleep 4 && {wall_script}' &\n")
-		elif wall_type == "script_safe":
-			wall_script = Path(settings.get("wallpaper_script", "")).expanduser()
+		elif wall_type == "script_safe" and wall_script is not None:
 			f.write(f"bash -c 'sleep 4 && {wall_script} --safe' &\n")
-		elif wall_type == "image":
-			static_img = Path(settings.get("static_wallpaper", "")).expanduser()
+		elif wall_type == "image" and static_img is not None:
 			f.write(f"bash -c 'sleep 1 && plasma-apply-wallpaperimage {static_img}' &\n")
 
 		# 3. Ajustes de hardware

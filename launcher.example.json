@@ -1,7 +1,7 @@
 {
   "settings": {
-    "wallpaper_script": "~/Scripts/wallhaven.py",
-    "static_wallpaper": "~/Imágenes/wallhaven/wallhaven-135xq3.png"
+    "wallpaper_script": "~/.local/bin/wallpaper.sh",
+    "static_wallpaper": "~/Pictures/wallpaper.png"
   },
   "sessions": [
     {
@@ -25,7 +25,7 @@
       "extra_cmds": [
         "export XDG_CURRENT_DESKTOP=KDE",
         "export QT_STYLE_OVERRIDE=kvantum",
-        "bash -c 'sleep 2 || setxkbmap es' &",
+        "bash -c 'sleep 2 && setxkbmap es' &",
         "xinput set-prop 'ASUF1416:00 2808:0108 Touchpad' 'libinput Tapping Enabled' 1"
       ]
     }
