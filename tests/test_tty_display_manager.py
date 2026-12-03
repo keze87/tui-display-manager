@@ -218,3 +218,34 @@ def test_handle_wallpaper_static_image(tmp_path):
 		launcher.handle_wallpaper("image", settings)
 		assert len(captured) == 1
 		assert f"plasma-apply-wallpaperimage '{image_file}'" in captured[0]
+
+
+def test_handle_wallpaper_ignores_empty_or_missing_paths():
+	# Si no hay ruta configurada, no debe intentar ejecutar "." (Path("") -> ".")
+	captured = []
+	with patch.object(launcher, "launch_background_process", lambda cmd: captured.append(cmd)):
+		launcher.handle_wallpaper("script", {})
+		launcher.handle_wallpaper("script_safe", {"wallpaper_script": "   "})
+		launcher.handle_wallpaper("image", {"static_wallpaper": ""})
+		assert captured == []
+
+
+def test_launch_x11_skips_empty_wallpaper_paths(tmp_path):
+	# Si no hay script o imagen configurada, el .xinitrc generado no debe invocar "."
+	session = {"type": "x11", "wm_command": "i3", "wallpaper": "script"}
+	captured_scripts = []
+
+	def fake_execvp(file, args):
+		xinit_path = Path(args[1])
+		captured_scripts.append(xinit_path.read_text(encoding="utf-8"))
+		xinit_path.unlink(missing_ok=True)
+
+	with (
+		patch.object(launcher.tempfile, "gettempdir", return_value=str(tmp_path)),
+		patch.object(launcher.os, "execvp", side_effect=fake_execvp),
+	):
+		launcher.launch_x11(session, {})
+		assert len(captured_scripts) == 1
+		assert "sleep 4 &&" not in captured_scripts[0]
+		assert "UPower.KbdBacklight.SetBrightness" in captured_scripts[0]
+		assert "exec i3" in captured_scripts[0]
