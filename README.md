@@ -42,3 +42,9 @@ ruff format --check . && ruff check . && pytest
 ## 🤖 Metodología de desarrollo
 
 El código de este proyecto fue generado con asistencia de inteligencia artificial, bajo dirección humana continua en arquitectura, diseño de producto y revisión técnica. No se trata de generación sin control.
+
+---
+
+## 📜 Atribuciones y Licencias de Terceros
+
+Este proyecto se distribuye bajo licencia [MIT](LICENSE).
