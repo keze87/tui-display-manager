@@ -10,10 +10,10 @@
 
 - User-facing logs and TUI copy embrace an authentic, friendly Argentine tone (_"ojo al piojo"_, _"joyita"_, _"cortala de una"_, _"más manija"_).
 - Internal code remains clean, modular, and strongly typed.
-- Every script must have a docstring at the start explaining what it does and how to use it.
+- Every script must have a header comment/docstring explaining what it does and how to use it.
 - Every comment must be in Argentine Spanish.
-- Carpincho-inspired colorscheme.
-- Conventional commits with title AND body in Argentine Spanish (friendly Argentine tone); always commit after completing a verified change, and never add `Co-Authored-By` or AI attribution.
+- Carpincho-inspired warm amber/stone colorscheme.
+- Conventional commits with title AND body in Argentine Spanish (friendly Argentine tone); never add `Co-Authored-By` or AI attribution.
 
 ---
 
@@ -30,12 +30,13 @@ Lightweight TTY1 Wayland/X11 session selector and display manager built with **T
 
 ## ✅ Mandatory Verification & Quality Standards
 
-Whenever changes are made, **always** execute the complete quality suite before finalizing:
+Whenever changes are made to Python code, **always** execute the complete quality suite before finalizing:
 
 1. **Formatting**: `ruff format .`
 2. **Linting**: `ruff check .`
 3. **Compilation**: `python3 -m compileall -q .`
 4. **Testing**: `pytest`
+5. **Commit**: After completing and verifying each change, create a conventional commit with both title and body in Argentine Spanish (friendly Argentine tone); never add `Co-Authored-By` or AI attribution.
 
 ### Force TDD
 
